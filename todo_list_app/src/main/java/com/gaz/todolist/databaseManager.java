@@ -253,6 +253,8 @@ public class databaseManager {
         }
     }
 
+    //TODO: Wire in Registration to a frontend
+
     /**
      * Inserts an account record into the account table
      * @param account
@@ -285,4 +287,6 @@ public class databaseManager {
             System.out.println(e.getMessage());
         }
     }
+
+    //TODO: Wire in login to a frontend
 }
