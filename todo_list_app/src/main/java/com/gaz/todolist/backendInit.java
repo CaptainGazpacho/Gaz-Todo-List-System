@@ -10,6 +10,8 @@ import java.time.LocalDateTime;
 public class backendInit {
     public static void init() {
         databaseManager.createDatabase();
+
+        //TODO: Refine the properties section to have dynamic sign up, sign in, sign out features with password verification/encryption
         propertiesManager.createProperties();
         try {
             propertiesManager.setAccountProperty("Gaz");
@@ -20,6 +22,7 @@ public class backendInit {
 
         String account = propertiesManager.loadAccountProperty();
 
+        //TODO: Refine this so we aren't reliant on the test data here and can dynamically add and manage tasks
         todoList newList = databaseManager.loadData();
         newList.addItem(account, "Finish project", LocalDateTime.of(2026, 4, 5, 17, 0), true, false, scale.LARGE);
         newList.addItem(account, "Buy groceries", LocalDateTime.of(2026, 4, 9, 12, 0), true, false, scale.MEDIUM);
