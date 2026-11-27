@@ -15,8 +15,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.UUID;
 
-import io.github.cdimascio.dotenv.Dotenv;
-
 public class databaseManager {
 
     /**
@@ -176,8 +174,6 @@ public class databaseManager {
      * @return A todoList object containing the loaded data.
      */
     public static todoList loadData() {
-        Dotenv dotenv = Dotenv.load();
-
         todoList todoList = new todoList();
 
         String url = "jdbc:sqlite:todo_list_app\\sql\\todo_list.db";
@@ -189,7 +185,7 @@ public class databaseManager {
         try (Connection conn = DriverManager.getConnection(url)) {
             if (conn != null) {
                 PreparedStatement loadStmt = conn.prepareStatement(loadQuery);
-                loadStmt.setString(1, dotenv.get("ACCOUNT"));
+                loadStmt.setString(1, propertiesManager.loadAccountProperty());
                 ResultSet resultSet = loadStmt.executeQuery();
                 while (resultSet.next()) {
                     String account = resultSet.getString("ACCOUNT");

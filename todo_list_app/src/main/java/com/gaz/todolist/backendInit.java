@@ -7,8 +7,6 @@ import java.util.Timer;
 import java.io.IOException;
 import java.time.LocalDateTime;
 
-import io.github.cdimascio.dotenv.Dotenv;
-
 public class backendInit {
     public static void init() {
         databaseManager.createDatabase();
@@ -20,7 +18,6 @@ public class backendInit {
             e.printStackTrace();
         }
 
-        Dotenv dotenv = Dotenv.load();
         String account = propertiesManager.loadAccountProperty();
 
         todoList newList = databaseManager.loadData();
@@ -37,7 +34,7 @@ public class backendInit {
         }
 
         // Creates a timer to autosave
-        if (dotenv.get("AUTOSAVE").equals("true")) {
+        if (propertiesManager.loadAutosaveProperty()) {
             Timer timer = new Timer();
 
             timer.schedule( new TimerTask() {

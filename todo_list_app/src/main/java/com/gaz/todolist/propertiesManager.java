@@ -33,14 +33,22 @@ public class propertiesManager {
      * @throws IOException 
      */
     public static void setAccountProperty(String account) throws IOException {
-        FileOutputStream out = new FileOutputStream("app.properties");
-        FileInputStream in = new FileInputStream("app.properties");
         Properties prop = new Properties();
-        prop.load(in);
-        in.close();
+        try (FileInputStream in = new FileInputStream("app.properties")) {
+            prop.load(in);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         prop.setProperty("ACCOUNT", account);
-        prop.store(out, "Set the account property.");
-        out.close();
+        try (FileOutputStream out = new FileOutputStream("app.properties")) {
+            prop.store(out, "Set the account property.");
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     /**
@@ -52,7 +60,7 @@ public class propertiesManager {
         Properties properties = new Properties();
         try(FileInputStream in = new FileInputStream("app.properties")) {
             properties.load(in);
-            account = "" + properties.getProperty("app.ACCOUNT");
+            account = properties.getProperty("ACCOUNT", "");
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         } catch (IOException e) {
@@ -67,13 +75,39 @@ public class propertiesManager {
      * @throws IOException 
      */
     public static void setAutosaveProperty(boolean autosave) throws IOException {
-        FileOutputStream out = new FileOutputStream("app.properties");
-        FileInputStream in = new FileInputStream("app.properties");
         Properties prop = new Properties();
-        prop.load(in);
-        in.close();
+        try (FileInputStream in = new FileInputStream("app.properties")) {
+            prop.load(in);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         prop.setProperty("AUTOSAVE", "" + autosave);
-        prop.store(out, "Set the autosave property.");
-        out.close();
+        try (FileOutputStream out = new FileOutputStream("app.properties")) {
+            prop.store(out, "Set the autosave property.");
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Loads the Autosave Property if it exists.
+     * @return boolean
+     */
+    public static boolean loadAutosaveProperty() {
+        boolean autosave = false;
+        Properties properties = new Properties();
+        try(FileInputStream in = new FileInputStream("app.properties")) {
+            properties.load(in);
+            autosave = Boolean.parseBoolean(properties.getProperty("AUTOSAVE", "false"));
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return autosave;
     }
 }
