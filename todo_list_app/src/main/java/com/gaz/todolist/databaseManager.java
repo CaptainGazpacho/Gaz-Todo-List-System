@@ -265,6 +265,10 @@ public class databaseManager {
 
         String encryptedPassword = "" + password.hashCode();
 
+        String checkAccountExistsQuery = """
+                SELECT COUNT(*) AS COUNT FROM ACCOUNT WHERE ACCOUNT_NAME = ?;
+                """;
+
         String insertQuery = """
                 INSERT INTO ACCOUNT (ACCOUNT_NAME, PASSWORD, SESSION_TOKEN, AUTOSAVE_STATUS)
                     VALUES (?, ?, ?, ?);
@@ -272,16 +276,23 @@ public class databaseManager {
 
         try(Connection conn = DriverManager.getConnection(url)) {
             if(conn != null) {
-                PreparedStatement insertStmt = conn.prepareStatement(insertQuery);
-
-                insertStmt.setString(1, account);
-                insertStmt.setString(2, encryptedPassword);
-                insertStmt.setString(3, UUID.randomUUID().toString());
+                PreparedStatement checkStmt = conn.prepareStatement(checkAccountExistsQuery);
+                checkStmt.setString(1, account);
+                ResultSet checkRs = checkStmt.executeQuery();
+                if(checkRs.next()) {
+                    int count = checkRs.getInt("COUNT");
+                    if(count == 0) {
+                        PreparedStatement insertStmt = conn.prepareStatement(insertQuery);
+                        insertStmt.setString(1, account);
+                        insertStmt.setString(2, encryptedPassword);
+                        insertStmt.setString(3, UUID.randomUUID().toString());
                 insertStmt.setString(4, "FALSE");
 
                 insertStmt.execute();
 
-                conn.close();
+                        conn.close();
+                    }
+                }
             }
         } catch (SQLException e) {
             System.out.println(e.getMessage());
