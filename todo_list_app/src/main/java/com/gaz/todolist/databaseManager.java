@@ -289,4 +289,61 @@ public class databaseManager {
     }
 
     //TODO: Wire in login to a frontend
+
+    /**
+     * Validates an account login attempt
+     * @param account
+     * @param password
+     * @throws IOException 
+     */
+    public static void loginAccount(String account, String password) throws IOException {
+        String url = "jdbc:sqlite:todo_list_app\\sql\\todo_list.db";
+
+        String loadedSessionToken = propertiesManager.loadSessionTokenProperty();
+
+        String newSessionToken = UUID.randomUUID().toString();
+
+        String checkSessionTokenQuery = """
+                SELECT COUNT(*) AS COUNT FROM ACCOUNT WHERE SESSION_TOKEN = ?;
+                """;
+
+        String loginQuery = """
+                SELECT * FROM ACCOUNT WHERE ACCOUNT_NAME = ? AND PASSWORD = ?;
+                """;
+
+        String updateSessionTokenQuery = """
+                UPDATE ACCOUNT SET SESSION_TOKEN = ? WHERE ACCOUNT_NAME = ?;
+                """;
+        
+        try(Connection conn = DriverManager.getConnection(url)) {
+            PreparedStatement stmt = conn.prepareStatement(checkSessionTokenQuery);
+            stmt.setString(1, loadedSessionToken);
+            ResultSet rs = stmt.executeQuery();
+            if(rs.next()) {
+                int count = rs.getInt("COUNT");
+                if(count > 0) {
+                    System.out.println("Login successful.");
+                } else {
+                    System.out.println("Invalid session token.");
+                }
+            }
+
+            PreparedStatement loginStmt = conn.prepareStatement(loginQuery);
+            loginStmt.setString(1, account);
+            loginStmt.setString(2, "" + password.hashCode());
+            ResultSet loginRs = loginStmt.executeQuery();
+            if(loginRs.next()) {
+                PreparedStatement updateSessionTokenStmt = conn.prepareStatement(updateSessionTokenQuery);
+                updateSessionTokenStmt.setString(1, newSessionToken);
+                updateSessionTokenStmt.setString(2, account);
+                updateSessionTokenStmt.executeUpdate();
+                propertiesManager.setSessionTokenProperty(newSessionToken);
+                System.out.println("Login successful.");
+            } else {
+                System.out.println("Invalid account or password.");
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+    }
 }
