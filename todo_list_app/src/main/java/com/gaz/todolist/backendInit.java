@@ -12,6 +12,25 @@ public class backendInit {
         databaseManager.createDatabase();
 
         //TODO: Refine the properties section to have dynamic sign up, sign in, sign out features with password verification/encryption
+        
+        try {
+            databaseManager.loginAccount("Gaz", "password123");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        try {
+            databaseManager.registerAccount("Gaz", "password123");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        try {
+            databaseManager.loginAccount("Gaz", "password123");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        
         propertiesManager.createProperties();
         try {
             propertiesManager.setAccountProperty("Gaz");

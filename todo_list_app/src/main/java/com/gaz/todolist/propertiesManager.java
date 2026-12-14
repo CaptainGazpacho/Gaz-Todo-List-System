@@ -110,4 +110,46 @@ public class propertiesManager {
         }
         return autosave;
     }
+
+    /**
+     * Loads the Session Token Property if it exists.
+     * @return String
+     */
+    public static String loadSessionTokenProperty() {
+        String sessionToken = "";
+        Properties properties = new Properties();
+        try(FileInputStream in = new FileInputStream("app.properties")) {
+            properties.load(in);
+            sessionToken = properties.getProperty("SESSION_TOKEN", "");
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return sessionToken;
+    }
+
+    /**
+     * Sets the session token property
+     * @param sessionToken
+     * @throws IOException 
+     */
+    public static void setSessionTokenProperty(String sessionToken) throws IOException {
+        Properties prop = new Properties();
+        try (FileInputStream in = new FileInputStream("app.properties")) {
+            prop.load(in);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        prop.setProperty("SESSION_TOKEN", sessionToken);
+        try (FileOutputStream out = new FileOutputStream("app.properties")) {
+            prop.store(out, "Set the session token property.");
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
 }
